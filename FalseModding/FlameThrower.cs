@@ -72,7 +72,7 @@ namespace ForgottenSkillsTweaks
             {
                 orig(self);
 
-                if (config.FlameThrower.Value)
+                if (config.Jump.Value)
                 {
                     if (self.fixedAge <= jumpDuration && self.characterMotor != null && self.characterBody != null)
                     {

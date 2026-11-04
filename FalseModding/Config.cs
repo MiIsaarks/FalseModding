@@ -22,6 +22,7 @@ namespace ForgottenSkillsTweaks
         public static ConfigEntry<bool> PolarMines;
         public static ConfigEntry<bool> Blight;
         public static ConfigEntry<bool> Tazer;
+        public static ConfigEntry<bool> Jump;
         public static void init(ConfigFile config)
         {
             LightsOut = config.Bind(
@@ -101,6 +102,13 @@ namespace ForgottenSkillsTweaks
               "Enables the Tazer changes"
             );
 
+            Jump = config.Bind(
+              "Artificer",
+              "FlameThrower Jump",
+              true,
+              "Enables the Flame Thrower Jump changes"
+            );
+
             BindSettingChanged(LightsOut);
             BindSettingChanged(Blast);
             BindSettingChanged(Dagger);
@@ -112,7 +120,7 @@ namespace ForgottenSkillsTweaks
             BindSettingChanged(PolarMines);
             BindSettingChanged(Blight);
             BindSettingChanged(Tazer);
-
+            BindSettingChanged(Jump);
 
 
             if (BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("com.rune580.riskofoptions"))
@@ -143,6 +151,7 @@ namespace ForgottenSkillsTweaks
             ModSettingsManager.AddOption(new CheckBoxOption(PolarMines));
             ModSettingsManager.AddOption(new CheckBoxOption(Blight));
             ModSettingsManager.AddOption(new CheckBoxOption(Tazer));
+            ModSettingsManager.AddOption(new CheckBoxOption(Jump));
         }
     }
 }
