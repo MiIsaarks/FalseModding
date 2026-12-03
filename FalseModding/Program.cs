@@ -10,7 +10,7 @@ using R2API;
 
 namespace ForgottenSkillsTweaks
 {
-    [BepInPlugin("com.MiIsaarks.ForgottenSkillsTweaks", "ForgottenSkillsTweaks", "0.4.6")]
+    [BepInPlugin("com.MiIsaarks.ForgottenSkillsTweaks", "ForgottenSkillsTweaks", "0.4.7")]
     [BepInDependency(R2API.LanguageAPI.PluginGUID)]
     [BepInDependency(R2API.DotAPI.PluginGUID)]
     [BepInDependency("com.rune580.riskofoptions")]
@@ -110,6 +110,7 @@ namespace ForgottenSkillsTweaks
             config.OnConfigChanged += UpdateSkills;
 
             UpdateSkills();
+            LunarRuinCleanseBlacklist();
 
             On.RoR2.FalseSonController.GetGrowthLaserBonusDuration += (orig, self) =>
             {
@@ -174,6 +175,7 @@ namespace ForgottenSkillsTweaks
                     self.skillLocator.GetSkill(SkillSlot.Secondary).stock = (int)Mathf.Clamp(num2 + (float)num3, num2, num);
                 }
 
+                
 
                 if (originalDamage == null)
                 {
@@ -199,9 +201,65 @@ namespace ForgottenSkillsTweaks
 
 
             };
+
+            On.EntityStates.FalseSon.LaserFatherBurstPrep.OnEnter += (orig, self) =>
+            {
+                self.secondaryRefillPercentage = 0f;
+
+                orig(self);
+
+                SkillLocator skillLocator = self.characterBody.skillLocator;
+
+                if (skillLocator != null && config.LaserFather.Value)
+                {
+
+                    float num = skillLocator.GetSkill(SkillSlot.Secondary).maxStock;
+                    float num2 = skillLocator.GetSkill(SkillSlot.Secondary).stock;
+                    int num3 = (int)(num * 0.5f);
+                    self.skillLocator.GetSkill(SkillSlot.Secondary).stock = (int)Mathf.Clamp(num2 + (float)num3, num2, num);
+                }
+            };
         }
 
+        
+        public static void LunarRuinCleanseBlacklist()
+        {
+            
+            On.EntityStates.BrotherMonster.BaseSlideState.OnEnter += (orig, self) =>
+            {
+                CharacterBody body = self.characterBody;
+                BuffDef lunarRuin = DLC2Content.Buffs.lunarruin;
 
+                int stackCount = 0;
+                float remainingDuration = 0f;
+
+                if (body != null && lunarRuin != null)
+                {
+                    stackCount = body.GetBuffCount(lunarRuin);
+                    if (stackCount > 0)
+                    {
+                        foreach (CharacterBody.TimedBuff timedBuff in body.timedBuffs)
+                        {
+                            if (timedBuff.buffIndex == lunarRuin.buffIndex)
+                            {
+                                remainingDuration = timedBuff.timer;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                orig(self);
+
+                if (body != null && lunarRuin != null && stackCount > 0 && remainingDuration > 0f)
+                {
+                    for (int i = 0; i < stackCount; i++)
+                    {
+                        body.AddTimedBuff(lunarRuin, remainingDuration);
+                    }
+                }
+            };
+        }
 
 
         private static void UpdateSkills()
